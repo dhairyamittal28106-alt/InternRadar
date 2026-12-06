@@ -1,4 +1,4 @@
-﻿# Verification report
+# Verification report
 
 Verified on 6 December 2026 in D:\Desktop\Intern Radar.
 
@@ -36,5 +36,4 @@ Ollama extraction, Telegram bot notifications, native tray integration and autom
 
 
 ## Incremental update
-- Attached InternRadar wordmark and mark added to the frontend and favicon.
 - User-facing timestamps and dashboard date buckets now display in IST (UTC+05:30); internal storage and ICS export remain UTC.
