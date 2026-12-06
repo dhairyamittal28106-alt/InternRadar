@@ -389,6 +389,9 @@ async def websocket(ws:WebSocket):
 dist=Path(__file__).resolve().parent.parent/"frontend"/"dist"
 if dist.exists():
     app.mount("/assets",StaticFiles(directory=dist/"assets"),name="assets")
+    @app.get("/internradar-project-logo.png",include_in_schema=False)
+    def project_logo():
+        return FileResponse(dist/"internradar-project-logo.png",media_type="image/png")
     @app.get("/{path:path}")
     def frontend(path:str):
         if path.startswith("api/"): raise HTTPException(404)
