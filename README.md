@@ -1,4 +1,4 @@
-# InternRadar
+﻿# InternRadar
 Discover faster. Apply smarter.
 
 A local Windows internship workspace built with React, Vite, TypeScript, Tailwind, accessible Radix/shadcn-style components, Framer Motion, Recharts, FastAPI, SQLAlchemy, SQLite, Alembic and Telethon. The design uses monochrome surfaces and teal accents. 
@@ -99,7 +99,7 @@ This serves a separate temporary database on port 8001 through the frontend at 5
 - Submitted applications are opportunities with an applied_at timestamp.
 - Response/assessment/interview/offer conversion uses all submitted applications as denominator and counts historical stage transitions. Rejected is a response, not pending.
 - Pending means no recorded response and not withdrawn/expired. First response time is measured from application time to the earliest response transition.
-- Today and trend buckets use UTC. Calendar event inputs use the browser's local time and are stored/exported in UTC. A date-only application deadline is interpreted as 23:59 UTC; verify the source's timezone.
+- User-facing dates and times are displayed in India Standard Time (IST, UTC+05:30). Internal timestamps remain UTC for reliable synchronization. Calendar event inputs use the browser's local time and are stored/exported in UTC. A date-only application deadline is interpreted as 23:59 UTC; verify the source's timezone.
 - Missing evidence earns no score points. Explicit incompatible graduation requirements cap the score below 50. No batch requirement produces Insufficient Information unless current-student eligibility is explicitly stated.
 - Eligible requires explicit matching batch, education and fresher evidence; Possibly Eligible still needs manual verification.
 - Duplicate matching uses message hashes, normalized URLs plus company/role identity, and very high text similarity within 30 days. Different application URLs are not fuzzy-merged.

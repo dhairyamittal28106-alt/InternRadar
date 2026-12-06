@@ -1,4 +1,5 @@
 from datetime import timedelta
+from datetime import datetime, timezone
 from sqlalchemy import select,or_
 from .db import Session, Opportunity, Source, Notification, Event, Activity, config, now, PROFILE, SETTINGS
 from .engine import extract, score, is_duplicate
@@ -51,7 +52,7 @@ def reminders():
         if not settings.get("notifications"): return
         for e in db.scalars(select(Event).where(Event.starts_at >= now(),Event.starts_at <= now()+timedelta(days=1))):
             notify(db,f"event:{e.id}",e.kind+" within 24 hours",e.title)
-        today=now().date().isoformat()
+        today=datetime.now(timezone(timedelta(hours=5,minutes=30))).date().isoformat()
         count=len(db.scalars(select(Opportunity).where(Opportunity.created_at >= now()-timedelta(days=1))).all())
         notify(db,"digest:"+today,"Your daily opportunity digest",f"{count} opportunities discovered in the last 24 hours.")
         if now().weekday()==0:

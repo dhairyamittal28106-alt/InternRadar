@@ -12,8 +12,11 @@ export async function api<T=any>(path:string,method='GET',body?:unknown):Promise
  if(!response.ok){let detail;try{detail=(await response.json()).detail}catch{}throw new Error(typeof detail==='string'?detail:'Request failed ('+response.status+'). Please try again.')}
  return response.json();
 }
-export const date=(v:string|null|undefined)=>v?new Date(v).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'Not yet';
-export const time=(v:string|null|undefined)=>v?new Date(v).toLocaleString():'Not yet';
+const IST='Asia/Kolkata';
+export const date=(v:string|null|undefined)=>v?new Date(v).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:IST}):'Not yet';
+export const time=(v:string|null|undefined)=>v?new Date(v).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true,timeZone:IST}):'Not yet';
+export const istDateKey=(v:Date|string)=>new Date(v).toLocaleDateString('en-CA',{timeZone:IST});
+export const istMonth=(v:Date)=>v.toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:IST});
 export const ns=(v:unknown)=>v===null||v===undefined||v===''?'Not specified':String(v);
 export function external(v:string|null|undefined){try{const u=new URL(v||'');return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:undefined}catch{return undefined}}
 export function download(path:string,name:string){fetch('/api/export/'+path).then(r=>r.blob()).then(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})}

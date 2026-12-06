@@ -19,6 +19,9 @@ from .engine import score,SKILLS
 from .service import ingest,broadcast,clients
 from .telegram import telegram
 logging.basicConfig(level=logging.INFO,format="%(message)s")
+IST=timezone(timedelta(hours=5,minutes=30))
+def ist_date(value):
+    return value.replace(tzinfo=timezone.utc).astimezone(IST).date()
 STATUSES=["Discovered","Shortlisted","Saved","Applied","Assessment","Interview","Offer Received","Rejected","Withdrawn","Expired"]
 @asynccontextmanager
 async def lifespan(app):
@@ -143,10 +146,10 @@ def dashboard():
         applications=[o for o in rows if o.applied_at]
         history=list(db.scalars(select(Activity).order_by(Activity.created_at.desc())))
         channels=list(db.scalars(select(Channel)))
-        today=now().date()
+        today=datetime.now(IST).date()
         dates=[today-timedelta(days=i) for i in reversed(range(14))]
-        counts=Counter(o.posted_at.date() for o in rows)
-        applied_counts=Counter(o.applied_at.date() for o in applications)
+        counts=Counter(ist_date(o.posted_at) for o in rows)
+        applied_counts=Counter(ist_date(o.applied_at) for o in applications)
         responded={a.opportunity_id for a in history if a.new_status in ("Assessment","Interview","Offer Received","Rejected")}
         denominator=len(applications)
         conversion={}
@@ -158,7 +161,7 @@ def dashboard():
         for o in applications:
             responses=[a.created_at for a in history if a.opportunity_id==o.id and a.new_status in ("Assessment","Interview","Offer Received","Rejected") and a.created_at>=o.applied_at]
             if responses: response_times.append((min(responses)-o.applied_at).total_seconds()/86400)
-        stats={"New today":sum(o.created_at.date()==today for o in rows),"Eligible internships":sum(o.eligibility=="Eligible" and o.details.get("employment_type")=="Internship" for o in rows),"High matches":sum(o.score>=75 and o.eligibility!="Not Eligible" for o in rows),"Paid internships":sum(bool(o.details.get("stipend")) and "unpaid" not in o.details["stipend"].lower() and o.details.get("employment_type")=="Internship" for o in rows),"Remote internships":sum(o.details.get("work_mode")=="Remote" and o.details.get("employment_type")=="Internship" for o in rows),"Applications":denominator,"Interviews":conversion["Interview"]["count"],"Offers":conversion["Offer"]["count"]}
+        stats={"New today":sum(ist_date(o.created_at)==today for o in rows),"Eligible internships":sum(o.eligibility=="Eligible" and o.details.get("employment_type")=="Internship" for o in rows),"High matches":sum(o.score>=75 and o.eligibility!="Not Eligible" for o in rows),"Paid internships":sum(bool(o.details.get("stipend")) and "unpaid" not in o.details["stipend"].lower() and o.details.get("employment_type")=="Internship" for o in rows),"Remote internships":sum(o.details.get("work_mode")=="Remote" and o.details.get("employment_type")=="Internship" for o in rows),"Applications":denominator,"Interviews":conversion["Interview"]["count"],"Offers":conversion["Offer"]["count"]}
         return {"stats":stats,"trend":[{"date":d.strftime("%d %b"),"opportunities":counts[d],"applications":applied_counts[d]} for d in dates],
             "top":[serialize(o) for o in sorted((o for o in rows if o.eligibility!="Not Eligible"),key=lambda o:o.score,reverse=True)[:5]],
             "activity":[serialize(a) for a in history[:12]],"feed":[serialize(o) for o in sorted(rows,key=lambda o:o.created_at,reverse=True)[:6]],
